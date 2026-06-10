@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dusk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+<title>Dusk — A Quiet Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+  <div class="glow"></div>
+  <div class="moon"></div>
+  <div class="stars" id="stars"></div>
+  <div class="ridge r-far"><svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 300 L0 170 L150 90 L300 150 L470 60 L640 140 L820 70 L1000 150 L1200 90 L1200 300 Z"/></svg></div>
+  <div class="ridge r-mid"><svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 300 L0 210 L180 130 L360 200 L560 110 L760 190 L960 120 L1200 200 L1200 300 Z"/></svg></div>
+  <div class="ridge r-near"><svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 300 L0 250 L220 190 L430 250 L640 180 L860 250 L1080 200 L1200 250 L1200 300 Z"/></svg></div>
+  <div class="motes" id="motes"></div>
+</div>
+
+<div id="shell">
+
+  <!-- ============ HUB ============ -->
+  <section class="screen" id="hub">
+    <div class="scroll">
+      <div class="hub-head">
+        <div class="eyebrow">A quiet arcade</div>
+        <h1 class="title">Dusk<span class="a">.</span></h1>
+        <p class="sub">Small games for slow evenings.</p>
+      </div>
+      <div class="cards">
+        <button class="gcard play" id="cardScramble">
+          <span class="glyph">✦</span>
+          <span class="gname">Scramble</span>
+          <span class="gdesc">Build words across the board, for two players. Classic, blitz & zen.</span>
+        </button>
+        <div class="gcard soon">
+          <span class="glyph">◍</span>
+          <span class="gname">Tic Tac Toe</span>
+          <span class="gdesc">Three in a row under the evening sky.</span>
+        </div>
+        <div class="gcard soon">
+          <span class="glyph">⌁</span>
+          <span class="gname">Snakes & Ladders</span>
+          <span class="gdesc">A winding climb to the summit.</span>
+        </div>
+        <div class="gcard soon">
+          <span class="glyph">▦</span>
+          <span class="gname">Dots & Boxes</span>
+          <span class="gdesc">Claim the meadow, square by square.</span>
+        </div>
+      </div>
+      <div style="max-width:440px;margin:16px auto 0;padding:0 4px">
+        <button class="bigbtn ghost" id="hubSettings">Settings</button>
+      </div>
+      <div class="hub-foot">crafted for quiet evenings · works offline once loaded</div>
+    </div>
+  </section>
+
+  <!-- ============ SCRAMBLE HOME ============ -->
+  <section class="screen hidden" id="scrHome">
+    <div class="page">
+      <div class="backrow"><button class="backbtn" id="backHub">← Dusk</button></div>
+      <div class="page-head">
+        <div class="eyebrow">For two players</div>
+        <h1 class="title">Scramble</h1>
+        <p class="sub" style="margin-top:8px">Words on a board, as the light fades.</p>
+      </div>
+      <div class="stack">
+        <button class="bigbtn hidden" id="resumeGame">Resume saved game</button>
+        <div class="note hidden" id="resumeNote"></div>
+        <button class="bigbtn" id="newGame">New game</button>
+        <button class="bigbtn ghost" id="howFromHome">How to play</button>
+      </div>
+      <div class="statline hidden" id="statline"></div>
+    </div>
+  </section>
+
+  <!-- ============ MODE SELECT ============ -->
+  <section class="screen hidden" id="modes">
+    <div class="page scroll">
+      <div class="backrow"><button class="backbtn" id="backScr">← Back</button></div>
+      <div class="page-head">
+        <div class="eyebrow">Choose a mode</div>
+        <h1 class="title" style="font-size:2.2rem">How shall we play?</h1>
+      </div>
+      <div class="stack">
+        <button class="mcard" data-mode="classic">
+          <span class="mn">Classic</span>
+          <span class="md">The full game — premium squares, scoring, swaps, and a winner when the tiles run out.</span>
+        </button>
+        <button class="mcard" data-mode="blitz">
+          <span class="mn">Blitz <span class="tag">timed</span></span>
+          <span class="md">Classic rules, but each turn has a clock. Run out of time and the turn passes.</span>
+          <span class="chips" id="blitzChips">
+            <button class="chip" data-secs="30">30s</button>
+            <button class="chip on" data-secs="60">60s</button>
+            <button class="chip" data-secs="90">90s</button>
+          </span>
+        </button>
+        <button class="mcard" data-mode="zen">
+          <span class="mn">Zen <span class="tag">no points</span></span>
+          <span class="md">No scores, no premium squares, no pressure. Just take turns making words together.</span>
+        </button>
+        <button class="mcard" data-mode="ai">
+          <span class="mn">vs Computer <span class="tag">solo</span></span>
+          <span class="md">Play the classic game against Dusk itself. Choose how hard it pushes back.</span>
+          <span class="chips" id="aiChips">
+            <button class="chip" data-level="easy">Easy</button>
+            <button class="chip on" data-level="medium">Medium</button>
+            <button class="chip" data-level="hard">Hard</button>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SETUP ============ -->
+  <section class="screen hidden" id="setup">
+    <div class="page">
+      <div class="backrow"><button class="backbtn" id="backModes">← Modes</button></div>
+      <div class="page-head">
+        <div class="eyebrow" id="setupEye">Classic</div>
+        <h1 class="title" id="setupTitle" style="font-size:2.2rem">Who's playing?</h1>
+      </div>
+      <div class="field"><label>Player one</label><input id="in0" maxlength="14" value="Alto" autocomplete="off"></div>
+      <div class="field" id="field1"><label>Player two</label><input id="in1" maxlength="14" value="Laya" autocomplete="off"></div>
+      <button class="bigbtn" id="startBtn" style="margin-top:8px">Begin at dusk</button>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section class="screen hidden" id="app">
+    <div class="gametop">
+      <div class="scorebar">
+        <div class="pcard" id="p0"><span class="dot"></span><div class="nm" id="n0">Player 1</div><div class="sc" id="s0">0</div><div class="wl">words</div></div>
+        <div class="bag" id="bagBtn"><div class="n" id="bagN">100</div><div class="l">in bag</div></div>
+        <div class="pcard" id="p1"><span class="dot"></span><div class="nm" id="n1">Player 2</div><div class="sc" id="s1">0</div><div class="wl">words</div></div>
+      </div>
+      <button class="iconbtn" id="menuBtn" aria-label="Menu">☰</button>
+    </div>
+    <div id="timerWrap"><div id="timerTrack"><i id="timerFill"></i></div><div id="timerNum">60</div></div>
+    <div class="board-wrap"><div id="board"></div></div>
+    <div class="tray"><div id="rack"></div></div>
+    <div class="actions" id="actions">
+      <button class="btn" id="recallBtn"><span class="ic">↩</span>Recall</button>
+      <button class="btn" id="shuffleBtn"><span class="ic">⤮</span>Shuffle</button>
+      <button class="btn warn" id="swapBtn"><span class="ic">⇄</span><span id="swapBtnLabel">Swap</span></button>
+      <button class="btn" id="passBtn"><span class="ic">⊘</span>Pass</button>
+      <button class="btn primary" id="playBtn"><span class="ic">✦</span><span id="playLabel">Play word</span></button>
+    </div>
+    <div id="swapBar" class="hidden">
+      <button class="btn" id="swapCancel">Cancel</button>
+      <button class="btn primary" id="swapConfirm" style="grid-column:auto"><span class="ic">⇄</span><span id="swapLabel">Swap tiles</span></button>
+    </div>
+  </section>
+</div>
+
+<!-- ============ OVERLAYS ============ -->
+<div class="overlay hidden" id="handoff">
+  <div class="card">
+    <div class="eyebrow" id="hoEye">Pass the device</div>
+    <div class="big" id="hoName">Alto</div>
+    <div class="scores-row" id="hoScores"></div>
+    <button class="ov-btn" id="hoReady">I'm ready</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="blank">
+  <div class="card">
+    <div class="eyebrow">Blank tile</div>
+    <h2 class="title" style="font-size:1.7rem">Choose a letter</h2>
+    <p class="sub" style="margin:8px 0 10px">It plays as that letter, worth zero points.</p>
+    <div class="blankgrid" id="blankGrid"></div>
+    <button class="ov-btn ghost" id="blankCancel" style="margin-top:16px">Cancel</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="how">
+  <div class="card">
+    <div class="eyebrow">How to play</div>
+    <h2 class="title" style="font-size:1.9rem">The rules</h2>
+    <div class="howlist" style="margin-top:14px">
+      <p><b>Take turns.</b> Drag a tile from your rack onto the board — or tap a tile, then tap a square. Tap or drag a placed tile to take it back or move it.</p>
+      <p><b>Make words.</b> Your tiles must form one straight line and connect to what's already on the board. The first word must cross the centre star. Place names, languages and common names are allowed.</p>
+      <p><b>Premium squares</b> multiply a letter (2L, 3L) or a whole word (2W, 3W) — only on the turn you cover them. Use all seven tiles for a <b>50-point bonus</b>. Blanks (★) can be any letter for zero points.</p>
+      <p><b>Watch the Play button</b> — it shows exactly what your move will score before you commit.</p>
+      <p><b>Tap the bag</b> to see which tiles you haven't seen yet. <b>Swap or pass</b> when stuck. The game ends when the bag is empty and a rack empties — leftover tiles are subtracted.</p>
+      <p><b>Modes.</b> Blitz adds a per-turn clock. Zen removes points and premiums entirely — just words.</p>
+    </div>
+    <button class="ov-btn" id="howClose" style="margin-top:16px">Got it</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pause">
+  <div class="card">
+    <div class="eyebrow">Paused</div>
+    <h2 class="title" style="font-size:2rem">A quiet moment</h2>
+    <p class="sub" style="margin:10px 0 14px">Your game saves automatically.</p>
+    <button class="ov-btn" id="resumeBtn">Resume</button>
+    <button class="ov-btn ghost" id="settingsFromPause">Settings</button>
+    <button class="ov-btn ghost" id="historyBtn">Move history</button>
+    <button class="ov-btn ghost" id="howFromPause">How to play</button>
+    <button class="ov-btn ghost" id="exitBtn">Save & exit to Dusk</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="settings">
+  <div class="card">
+    <div class="eyebrow">Settings</div>
+    <h2 class="title" style="font-size:1.9rem">Make it yours</h2>
+    <div class="setrow"><div class="sl">Theme</div>
+      <div class="chips" id="themeChips">
+        <button class="chip" data-theme="dusk">Dusk</button>
+        <button class="chip" data-theme="midnight">Midnight</button>
+        <button class="chip" data-theme="ember">Ember</button>
+      </div>
+    </div>
+    <div class="setrow"><div class="sl">Soundtrack</div>
+      <div class="chips" id="musicChips">
+        <button class="chip" data-music="off">Off</button>
+        <button class="chip" data-music="embers">Embers</button>
+        <button class="chip" data-music="chimes">Chimes</button>
+        <button class="chip" data-music="tide">Tide</button>
+      </div>
+    </div>
+    <div class="setrow"><div class="sl">Sound effects</div>
+      <div class="chips" id="sfxChips">
+        <button class="chip" data-sfx="on">On</button>
+        <button class="chip" data-sfx="off">Off</button>
+      </div>
+    </div>
+    <button class="ov-btn" id="settingsClose" style="margin-top:20px">Done</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="history">
+  <div class="card">
+    <div class="eyebrow">This game</div>
+    <h2 class="title" style="font-size:1.9rem">Move history</h2>
+    <div class="histlist" id="histList"></div>
+    <button class="ov-btn" id="historyClose" style="margin-top:16px">Close</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="bag">
+  <div class="card">
+    <div class="eyebrow" id="bagEye">Unseen tiles</div>
+    <h2 class="title" style="font-size:1.9rem">Still out there</h2>
+    <p class="sub" style="margin:8px 0 0">In the bag or on your opponent's rack.</p>
+    <div class="bagrid" id="bagGrid"></div>
+    <button class="ov-btn" id="bagClose" style="margin-top:16px">Close</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="over">
+  <div class="card">
+    <div class="eyebrow" id="ovEye">The light has gone</div>
+    <h2 class="title" id="ovTitle" style="font-size:2.3rem">Alto wins</h2>
+    <div class="winner-line hidden" id="ovBest"></div>
+    <div class="scores-row" id="ovScores"></div>
+    <p class="sub" id="ovNote" style="margin:2px 0 12px"></p>
+    <button class="ov-btn" id="againBtn">Play again</button>
+    <button class="ov-btn ghost" id="overHome">Back to Dusk</button>
+  </div>
+</div>
+
+<div id="loading">
+  <h1 class="title">Dusk<span class="a">.</span></h1>
+  <div class="dots"><i></i><i></i><i></i></div>
+</div>
+
+<div id="toast"></div>
+<div id="ghost"></div>
+
+<script src="dict-data.js"></script>
+<script src="engine.js"></script>
+<script src="audio.js"></script>
+<script src="ai.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
